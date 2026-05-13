@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeynep & Can</title>
+    <style>
+        :root {
+            --primary-color: #ff4d6d;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            background: #0a0a0a;
+            font-family: 'Georgia', serif;
+        }
+
+        /* Arka Plan Kalp Parçacıkları */
+        canvas {
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 1;
+        }
+
+        /* Giriş Ekranı */
+        #intro-screen {
+            position: fixed;
+            z-index: 100;
+            width: 100%; height: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.5s ease;
+        }
+
+        .heart-btn {
+            font-size: 80px;
+            cursor: pointer;
+            animation: pulse 1.5s infinite;
+            filter: drop-shadow(0 0 20px var(--primary-color));
+            transition: transform 0.5s;
+        }
+
+        .heart-btn:hover { transform: scale(1.2); }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Kitap Yapısı */
+        #book-container {
+            position: relative;
+            z-index: 10;
+            display: none;
+            width: 100%; height: 100%;
+            justify-content: center;
+            align-items: center;
+            perspective: 1500px;
+        }
+
+        .book {
+            width: 350px;
+            height: 500px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+        }
+
+        .page {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0; left: 0;
+            transform-origin: left;
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 0 15px 15px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-sizing: border-box;
+            color: white;
+            text-align: center;
+            backface-visibility: hidden;
+        }
+
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        .page p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .page-num {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 0.8rem;
+            opacity: 0.5;
+        }
+
+        h2 { color: var(--primary-color); margin-bottom: 20px; }
+
+        .final-page {
+            color: #ffb3c1;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="heartCanvas"></canvas>
+
+    <div id="intro-screen">
+        <div class="heart-btn" onclick="startApp()">❤️</div>
+    </div>
+
+    <div id="book-container">
+        <div class="book" id="book">
+            <!-- Sayfalar JS ile eklenecek -->
+        </div>
+    </div>
+
+    <script>
+        const words = [
+            "Bu kitap sadece senin için yazıldı Zeynep...",
+            "Gözlerine baktığımda dünyayı unutuyorum.",
+            "Senin gülüşün, benim en sevdiğim manzara.",
+            "Hayatımın en güzel kararı seni sevmek oldu.",
+            "Kalbim her atışında senin adını fısıldıyor.",
+            "Seninle geçen her saniye bir ömre bedel.",
+            "Ruhumun diğer yarısı, iyi ki varsın.",
+            "Ellerini hiç bırakmamak üzere tuttum.",
+            "Geleceğimin en güzel hayali sensin.",
+            "Ve sonsuza kadar sadece sen..."
+        ];
+
+        function startApp() {
+            const intro = document.getElementById('intro-screen');
+            const bookContainer = document.getElementById('book-container');
+            
+            intro.style.opacity = '0';
+            setTimeout(() => {
+                intro.style.display = 'none';
+                bookContainer.style.display = 'flex';
+            }, 1500);
+        }
+
+        const book = document.getElementById('book');
+        
+        // Sayfaları oluşturma
+        words.forEach((text, i) => {
+            const page = document.createElement('div');
+            page.className = 'page';
+            page.style.zIndex = words.length - i;
+            
+            let content = `<p>${text}</p>`;
+            
+            if (i === words.length - 1) {
+                content = `
+                    <h2 class="final-page">Seni Seviyorum</h2>
+                    <p>Seninle her şeye varım Zeynep. Hayatımın anlamı olduğun için teşekkür ederim.</p>
+                    <div style="margin-top:20px">Can Y. ❤️ Zeynep</div>
+                `;
+            }
+
+            page.innerHTML = `
+                ${content}
+                <div class="page-num">${i + 1}</div>
+            `;
+
+            page.onclick = function() {
+                this.classList.toggle('flipped');
+                // Z-index yönetimi
+                if (this.classList.contains('flipped')) {
+                    setTimeout(() => { this.style.zIndex = i; }, 500);
+                } else {
+                    setTimeout(() => { this.style.zIndex = words.length - i; }, 500);
+                }
+            };
+            book.appendChild(page);
+        });
+
+        // Arka Plan Kalp Animasyonu
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let hearts = [];
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 8 + 2;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(255, 77, 109, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            for (let i = 0; i < 100; i++) {
+                hearts.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hearts.forEach(h => {
+                h.update();
+                h.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        init();
+        animate();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
